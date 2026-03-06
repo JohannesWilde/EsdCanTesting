@@ -5,7 +5,15 @@ project(EsdBitShifting LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(EsdBitShifting main.cpp)
+add_subdirectory(third_party)
+
+add_executable(EsdBitShifting
+    main.cpp
+)
+
+target_link_libraries(EsdBitShifting
+    PRIVATE gtest
+)
 
 include(GNUInstallDirs)
 install(TARGETS EsdBitShifting
