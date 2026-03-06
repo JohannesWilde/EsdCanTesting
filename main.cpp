@@ -1,10 +1,12 @@
 
-#include <bitset>
+#include <algorithm>
+// #include <bitset>
 #include <cassert>
 #include <cstdint>
-#include <iostream>
+// #include <iostream>
 #include <vector>
 
+#include <gtest/gtest.h>
 
 using namespace std;
 
@@ -116,7 +118,8 @@ struct LastBitAndResult
     std::vector<uint8_t> stream;
 };
 
-static std::vector<LastBitAndResult> expectations{
+static std::vector<uint8_t> const input{0b10111111, 0b11111111, 0b11111111, 0b11111111, 0b11111111, 0b11111111, 0b11111111, };
+static std::vector<LastBitAndResult> const expectations{
     { 0, {0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},
     { 1, {0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},
     { 2, {0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},
@@ -147,53 +150,42 @@ static std::vector<LastBitAndResult> expectations{
 };
 
 
-int main()
+TEST(EsdBitShifting, firstBit0)
 {
-
-    // std::vector<uint8_t> const data{
-    //     0xaa, 0x55, 0x24, 0x65, 0x78, 0x00, 0xcf, 0x38,
-    // };
-
-    // size_t const dataBitSize = 61;
-
-    // // Both inclusive.
-    // size_t const firstBit = 0;
-    // size_t const lastBit = dataBitSize - 1;
-
-    std::vector<uint8_t> const data{
-        0xf7, 0xe0
-    };
-
-    size_t const dataBitSize = 11;
-
-    // Both inclusive.
+    size_t const dataBitSize = 56;
     size_t const firstBit = 0;
-    size_t const lastBit = dataBitSize - 1;
-
-
-
-
-    cout << "data: ";
-    for (size_t index = 0; data.size() > index; ++index)
+    for (LastBitAndResult const & expectation : expectations)
     {
-        // cout << std::hex << static_cast<unsigned>(data[index]) << " ";
-        cout << std::bitset<8>(data[index]) << " ";
+        size_t const lastBit = expectation.lastBit;
+        std::vector<uint8_t> const stream = dataToStream(input,
+                                                         dataBitSize,
+                                                         firstBit,
+                                                         lastBit);
+
+
+        bool matching = true;
+        for (size_t index = 0; std::min(stream.size(), expectation.stream.size()) > index; ++index)
+        {
+            if (stream[index] != expectation.stream[index])
+            {
+                matching = false;
+                break;
+            }
+            else
+            {
+                // continue looking
+            }
+        }
+
+        EXPECT_TRUE(matching);
     }
-    cout << endl;
 
-
-
-    std::vector<uint8_t> const stream = dataToStream(data, dataBitSize, firstBit, lastBit);
-
-
-    cout << "shiftedData: ";
-    for (size_t index = 0; stream.size() > index; ++index)
-    {
-        // cout << std::hex << static_cast<unsigned>(shiftedData[index]) << " ";
-        cout << std::bitset<8>(stream[index]) << " ";
-    }
-    cout << endl;
-
-    return 0;
+    // cout << "data: ";
+    // for (size_t index = 0; data.size() > index; ++index)
+    // {
+    //     // cout << std::hex << static_cast<unsigned>(data[index]) << " ";
+    //     cout << std::bitset<8>(data[index]) << " ";
+    // }
+    // cout << endl;
 }
 
