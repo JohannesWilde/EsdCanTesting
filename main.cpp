@@ -10,41 +10,11 @@ using namespace std;
 
 size_t constexpr bitsPerByte = 8;
 
-int main()
+static std::vector<uint8_t> dataToStream(std::vector<uint8_t> const & data,
+                                         size_t const dataBitSize,
+                                         size_t const firstBit,
+                                         size_t const lastBit)
 {
-
-    // std::vector<uint8_t> const data{
-    //     0xaa, 0x55, 0x24, 0x65, 0x78, 0x00, 0xcf, 0x38,
-    // };
-
-    // size_t const dataBitSize = 61;
-
-    // // Both inclusive.
-    // size_t const firstBit = 0;
-    // size_t const lastBit = dataBitSize - 1;
-
-    std::vector<uint8_t> const data{
-        0xf7, 0xe0
-    };
-
-    size_t const dataBitSize = 11;
-
-    // Both inclusive.
-    size_t const firstBit = 0;
-    size_t const lastBit = dataBitSize - 1;
-
-
-
-
-    cout << "data: ";
-    for (size_t index = 0; data.size() > index; ++index)
-    {
-        // cout << std::hex << static_cast<unsigned>(data[index]) << " ";
-        cout << std::bitset<8>(data[index]) << " ";
-    }
-    cout << endl;
-
-
     size_t const pastLastBit = lastBit + 1;
 
     assert(dataBitSize > lastBit);
@@ -122,12 +92,53 @@ int main()
         }
     }
 
+    return shiftedData;
+}
+
+int main()
+{
+
+    // std::vector<uint8_t> const data{
+    //     0xaa, 0x55, 0x24, 0x65, 0x78, 0x00, 0xcf, 0x38,
+    // };
+
+    // size_t const dataBitSize = 61;
+
+    // // Both inclusive.
+    // size_t const firstBit = 0;
+    // size_t const lastBit = dataBitSize - 1;
+
+    std::vector<uint8_t> const data{
+        0xf7, 0xe0
+    };
+
+    size_t const dataBitSize = 11;
+
+    // Both inclusive.
+    size_t const firstBit = 0;
+    size_t const lastBit = dataBitSize - 1;
+
+
+
+
+    cout << "data: ";
+    for (size_t index = 0; data.size() > index; ++index)
+    {
+        // cout << std::hex << static_cast<unsigned>(data[index]) << " ";
+        cout << std::bitset<8>(data[index]) << " ";
+    }
+    cout << endl;
+
+
+
+    std::vector<uint8_t> const stream = dataToStream(data, dataBitSize, firstBit, lastBit);
+
 
     cout << "shiftedData: ";
-    for (size_t index = 0; shiftedData.size() > index; ++index)
+    for (size_t index = 0; stream.size() > index; ++index)
     {
         // cout << std::hex << static_cast<unsigned>(shiftedData[index]) << " ";
-        cout << std::bitset<8>(shiftedData[index]) << " ";
+        cout << std::bitset<8>(stream[index]) << " ";
     }
     cout << endl;
 
