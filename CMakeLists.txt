@@ -12,7 +12,7 @@ add_executable(EsdBitShifting
 )
 
 target_link_libraries(EsdBitShifting
-    PRIVATE gtest
+    PRIVATE gtest_main
 )
 
 include(GNUInstallDirs)
